@@ -4,7 +4,7 @@
         <a class='openAllFileattachments openable-element-attachments key_to_click' file-url="{{ file.path|url_encode }}" onclick='openFrame({% if is_grader_view %}"{{ file.name|url_encode|e('js') }}", "{{ file.path|url_encode|e('js') }}", "{{ id }}", false{% else %}"{{ file.path|url_encode|e('js') }}", "{{ id }}", "{{ file.name|url_encode|e('js') }}", true{% endif %});'>
             <span class="fas fa-plus-circle" style='vertical-align:text-bottom;'></span>
             {{ file.name }}</a> &nbsp;
-        <a id = 'open_file_{{ file.name|url_encode }}' onclick='openSubmittedFile("{{ file.name|url_encode }}", "{{ file.path|url_encode }}")' aria-label="Open the file in a pop up" class="key_to_click" tabindex="0"><i class="fas fa-window-restore" title="Open the file in a pop up"></i></a>
+        <a id="open_file_{{ file.name|url_encode }}" href="{{ core.buildCourseUrl(['display_file']) }}?dir=attachments&amp;file={{ file.name|url_encode }}&amp;path={{ file.path|url_encode }}&amp;ta_grading=true{% if is_grader_view|default(false) and gradeable_id is defined %}&amp;gradeable_id={{ gradeable_id|url_encode }}{% endif %}" target="_blank" rel="noopener noreferrer" aria-label="Open the file in a new tab" class="key_to_click"><i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></a>
         <a onclick='downloadFile("{{ file.path|url_encode }}", "attachments")' aria-label="Download the file" class="key_to_click" tabindex="0"><i class="fas fa-download" title="Download the file"></i></a>
         {% if can_modify %}
         <a onclick='deleteAttachment(this, "{{ file.name|url_encode }}")' aria-label="Delete the file" class="key_to_click" tabindex="0"><i class="fas fa-trash" title="Delete the file"></i></a>

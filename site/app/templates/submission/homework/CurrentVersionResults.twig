@@ -63,8 +63,8 @@
                             <div>
                                 {% set extension = file.relative_name|split('.')|last|lower %}
                                 {% if extension in ['pdf', 'jpg', 'jpeg', 'c', 'cpp', 's', 'twig', 'py', 'java', 'png', 'txt', 'h', 'html', 'php', 'js', 'sql', 'sh', 'md', 'csv', 'salsa', 'erl', 'oz', 'pl', 'hs', 'gif', 'ipynb'] %}
-                                    <button class = 'btn btn-default' onclick='openSubmittedFile("{{ file.name|url_encode }}", "{{ file.path|url_encode }}")' aria-label="Open the file in a new tab"> View
-                                        <i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></button>
+                                    <a class="btn btn-default" href="{{ core.buildCourseUrl(['display_file']) }}?dir={{ is_vcs ? 'checkout' : 'submissions' }}&amp;file={{ file.name|url_encode }}&amp;path={{ file.path|url_encode }}&amp;ta_grading=true" target="_blank" rel="noopener noreferrer" aria-label="Open the file in a new tab"> View
+                                        <i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></a>
                                 {% endif %}
                                 <button class = 'btn btn-primary' onclick='downloadFile("{{ file.path|url_encode }}", "{{ is_vcs ? 'checkout' : 'submissions' }}")' aria-label="Download {{file.relative_name}}"> Download
                                     <i class="fas fa-download" title="Download the file"></i></button>
@@ -87,8 +87,8 @@
                                 <div>
                                     {% set extension = file.relative_name|split('.')|last|lower %}
                                     {% if extension in ['pdf', 'jpg', 'jpeg', 'c', 'cpp', 's', 'twig', 'py', 'java', 'png', 'txt', 'h', 'html', 'php', 'js', 'sql', 'sh', 'md', 'csv', 'salsa', 'erl', 'oz', 'pl', 'hs', 'gif', 'ipynb'] %}
-                                        <button class = 'btn btn-default' onclick='openSubmittedFile("{{ file.name|url_encode }}", "{{ file.path|url_encode }}")' aria-label="Open the file in a new tab"> View
-                                            <i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></button>
+                                        <a class="btn btn-default" href="{{ core.buildCourseUrl(['display_file']) }}?dir=submissions_processed&amp;file={{ file.name|url_encode }}&amp;path={{ file.path|url_encode }}&amp;ta_grading=true" target="_blank" rel="noopener noreferrer" aria-label="Open the file in a new tab"> View
+                                            <i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></a>
                                     {% endif %}
                                     <button class = 'btn btn-primary' onclick='downloadFile("{{ file.path|url_encode }}", "submissions_processed")' aria-label="Download {{file.relative_name}}"> Download
                                         <i class="fas fa-download" title="Download the file"></i></button>
@@ -102,12 +102,12 @@
                 <br />
                 <div class="flex-row">
                     <span>Download all files:</span>
-                     <button class = 'btn btn-primary'
-                        onclick='downloadSubmissionZip("{{ gradeable_id }}", "{{ submitter_id }}", "{{ display_version }}", "submission")'
-                        tabindex="0"
+                     <a class="btn btn-primary"
+                        href="{{ core.buildCourseUrl(['gradeable', gradeable_id, 'download_zip']) }}?dir=submissions&amp;submitter_id={{ submitter_id|url_encode }}&amp;version={{ display_version }}&amp;origin=submission"
+                        target="_blank" rel="noopener noreferrer"
                         aria-label="Download"
                         > Download all files
-                        <i class="fas fa-download" title="Download zip of all files"></i></button>
+                        <i class="fas fa-download" title="Download zip of all files"></i></a>
                 </div>
             {% endif %}
         </div>

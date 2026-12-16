@@ -75,7 +75,7 @@
         {% else %}
             <div>
                 <div class="file-viewer"><a class="key_to_click" tabindex="0" onclick='openFrame("{{ display_url }}?dir=config_upload&path={{ file.path | url_encode }}", "{{ id }}", "{{ file.name }}")'>
-                    <span class='icon-plus'></span>{{ file.name }}</a> <a class="key_to_click" tabindex="0" onclick='openUrl("{{ display_url }}?dir=config_upload&path={{ file.path | url_encode }}")'>(Popout)</a>
+                    <span class='icon-plus'></span>{{ file.name }}</a> <a class="key_to_click" href="{{ display_url }}?dir=config_upload&amp;path={{ file.path | url_encode }}" target="_blank" rel="noopener noreferrer">(Open in new tab)</a>
                 </div>
                 <div id="file_viewer_{{ id }}" style='margin-left: {{ neg_margin_left }}px'></div>
             </div>

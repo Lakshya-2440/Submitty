@@ -1,15 +1,15 @@
-/* exported changeDiffView addMarkdownCode renderMarkdown previewMarkdown getFocusableElements openSubmittedFile
-   openPopUp enableTabsInTextArea submitAJAX getFileExtension toggleSidebar updateSidebarPreference detectColorScheme
+/* exported changeDiffView addMarkdownCode renderMarkdown previewMarkdown getFocusableElements
+   openHtmlInNewTab openTestcaseOutputInNewTab enableTabsInTextArea submitAJAX getFileExtension toggleSidebar updateSidebarPreference detectColorScheme
    setAllRelease deleteOverriddenGrades flagUserImage peerFeedbackUpload resizeNoScrollTextareas checkBulkProgress
    updateTheme openSetAllRelease setChildNewDateTime escapeSpecialChars loadOverriddenGrades updateGradeOverride
-   confirmBypass loadOverriddenGrades resizeFrame openFrame changeName openUrl toggleCMFolders toggleCMFolder
-   markViewed openDiv changeColor downloadCourseMaterialZip downloadSubmissionZip downloadStudentAnnotations
+   confirmBypass loadOverriddenGrades resizeFrame openFrame changeName toggleCMFolders toggleCMFolder
+   markViewed openDiv changeColor downloadCourseMaterialZip
    downloadTestCaseResult downloadCourseMaterial downloadFile toggleDiv checkVersionChange versionChange gradeableChange
    removeMessagePopup validateHtml togglePageDetails copyToClipboard downloadCSV setFolderRelease
    newEditCourseMaterialsForm newEditCourseMaterialsFolderForm newUploadCourseMaterialsForm newUploadBanner newUploadImagesForm
    newOverwriteCourseMaterialForm newDeleteCourseMaterialForm displayCloseSubmissionsWarning newDeleteGradeableForm
    markAllViewed closePopup submitPostForm */
-/* global csrfToken my_window:writable file_path:writable updateBulkProgress icon:writable detectColorScheme
+/* global csrfToken updateBulkProgress icon:writable detectColorScheme
    createArray readPrevious disableFullUpdate registerSelect2Widget, displayErrorMessage, displaySuccessMessage, displayWarningMessage */
 /// /////////Begin: Removed redundant link in breadcrumbs////////////////////////
 // See this pr for why we might want to remove this code at some point
@@ -930,15 +930,6 @@ function downloadTestCaseResult(testcase, name, version, gradeable, user) {
     window.location = `${buildCourseUrl(['gradeable', gradeable, 'downloadTestCaseResult'])}?version=${version}&test_case=${testcase + 1}&file_name=${name}&user_id=${user}`;
 }
 
-function downloadStudentAnnotations(url) {
-    window.open(url, '_blank');
-}
-
-function downloadSubmissionZip(grade_id, submitter_id, version, origin = null, is_anon = false) {
-    window.open(`${buildCourseUrl(['gradeable', grade_id, 'download_zip'])}?dir=submissions&submitter_id=${submitter_id}&version=${version}&origin=${origin}&is_anon=${is_anon}`, '_blank');
-    return false;
-}
-
 function downloadCourseMaterialZip(id) {
     window.location = `${buildCourseUrl(['course_materials', 'download_zip'])}?course_material_id=${id}`;
 }
@@ -1077,11 +1068,6 @@ function toggleCMFolders(open) {
         elem.prev().find('.open-all-folder').removeClass('fa-folder').addClass('fa-folder-open');
     }
     return open;
-}
-
-function openUrl(url) {
-    window.open(url, '_blank');
-    return false;
 }
 
 function changeName(element, user, visible_username, anon) {
@@ -1264,15 +1250,26 @@ function getFileExtension(filename) {
     return (filename.substring(filename.lastIndexOf('.') + 1)).toLowerCase();
 }
 
-function openPopUp(css, title, count, testcase_num, side) {
+function openHtmlInNewTab(link, html) {
+    const previousUrl = link.dataset.blobUrl;
+    if (previousUrl) {
+        URL.revokeObjectURL(previousUrl);
+    }
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.dataset.blobUrl = url;
+    return true;
+}
+
+function openTestcaseOutputInNewTab(css, title, count, testcase_num, side, link) {
     const element_id = `container_${count}_${testcase_num}_${side}`;
-    let elem_html = `<link rel="stylesheet" type="text/css" href="${css}" />`;
-    elem_html += title + document.getElementById(element_id).innerHTML;
-    my_window = window.open('', '_blank', 'status=1,width=750,height=500');
-    // eslint-disable-next-line no-unsanitized/method
-    my_window.document.write(elem_html);
-    my_window.document.close();
-    my_window.focus();
+    const escapedTitle = document.createElement('span');
+    escapedTitle.textContent = title;
+    const content = document.getElementById(element_id);
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapedTitle.innerHTML}</title><link rel="stylesheet" type="text/css" href="${css}" /></head><body>${escapedTitle.innerHTML}${content.innerHTML}</body></html>`;
+    return openHtmlInNewTab(link, html);
 }
 
 /**
@@ -1770,41 +1767,6 @@ function peerFeedbackUpload(grader_id, user_id, g_id, feedback) {
             $('#save_status').text('Some Changes Failed!').css('color', 'red');
         },
     });
-}
-
-function openSubmittedFile(html_file, url_file) {
-    let directory = '';
-    const display_file_url = buildCourseUrl(['display_file']);
-
-    if (url_file.includes('submissions_processed')) {
-        directory = 'submissions_processed';
-    }
-    else if (url_file.includes('submissions')) {
-        directory = 'submissions';
-    }
-    else if (url_file.includes('results_public')) {
-        directory = 'results_public';
-    }
-    else if (url_file.includes('results')) {
-        directory = 'results';
-    }
-    else if (url_file.includes('checkout')) {
-        directory = 'checkout';
-    }
-    else if (url_file.includes('split_pdf')) {
-        directory = 'split_pdf';
-    }
-    else if (url_file.includes('attachments')) {
-        directory = 'attachments';
-    }
-    file_path = `${display_file_url}?dir=${encodeURIComponent(directory)}&file=${encodeURIComponent(html_file)}&path=${encodeURIComponent(url_file)}&ta_grading=true`;
-
-    // If #submission_browser exists, the view is a grading context and the file should open in a new tab.
-    if ($('#submission_browser').length > 0) {
-        file_path += `&gradeable_id=${$('#submission_browser').data('gradeable-id')}`;
-    }
-    window.open(file_path, '_blank');
-    return false;
 }
 
 /**

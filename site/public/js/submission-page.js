@@ -1,14 +1,11 @@
-/* exported openActionsPopup */
+/* exported openActionsInNewTab */
+/* global openHtmlInNewTab */
 /* exported initializeTimer */
 /* exported checkDeadline */
-function openActionsPopup(popup_css, element_id) {
-    let elem_html = `<link rel="stylesheet" type="text/css" href="${popup_css}" />`;
-    elem_html += document.getElementById(element_id).innerHTML;
-    const my_window = window.open('', '_blank', 'status=1,width=750,height=500');
-    // eslint-disable-next-line no-unsanitized/method
-    my_window.document.write(elem_html);
-    my_window.document.close();
-    my_window.focus();
+function openActionsInNewTab(popup_css, element_id, link) {
+    const content = document.getElementById(element_id);
+    const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" type="text/css" href="${popup_css}" /></head><body>${content.innerHTML}</body></html>`;
+    return openHtmlInNewTab(link, html);
 }
 
 let days, hours, mins, seconds = 0;

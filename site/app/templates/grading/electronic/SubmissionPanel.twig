@@ -46,7 +46,7 @@
                     });
                 </script>
 
-                <button class="btn btn-default" tabindex="0" onclick="downloadSubmissionZip('{{  gradeable_id }}','{{ anon_submitter_id }}', {{ active_version }}, null, true)" data-testid="download-zip-file">Download Zip File</button>
+                <a class="btn btn-default" href="{{ core.buildCourseUrl(['gradeable', gradeable_id, 'download_zip']) }}?dir=submissions&amp;submitter_id={{ anon_submitter_id|url_encode }}&amp;version={{ active_version }}&amp;origin=null&amp;is_anon=true" target="_blank" rel="noopener noreferrer" data-testid="download-zip-file">Download Zip File</a>
 
                 <span style="padding-right: 10px; white-space: nowrap;"> <input aria-label="Auto open" type="checkbox" id="autoscroll_id" onclick="updateCookies(true);" class="key_to_click" tabindex="0"> <label for="autoscroll_id">Auto open</label> </span>
             </span>
@@ -113,7 +113,7 @@
                     <span class="fas fa-plus-circle" style='vertical-align:text-bottom;'></span>
                     {{ dir }}</a> &nbsp;
             {% endif %}
-            <a id = 'open_file_{{ dir|url_encode }}' onclick='openSubmittedFile("{{ dir|url_encode }}", "{{ path|url_encode }}")' aria-label="Open the file in a new tab" class="key_to_click" tabindex="0"><i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></a>
+            <a id="open_file_{{ dir|url_encode }}" href="{{ display_file_url }}?dir={{ (title == 'user_assignment_settings.json' ? 'submissions' : title)|url_encode }}&amp;file={{ dir|url_encode }}&amp;path={{ path|url_encode }}&amp;ta_grading=true&amp;gradeable_id={{ gradeable_id|url_encode }}" target="_blank" rel="noopener noreferrer" aria-label="Open the file in a new tab" class="key_to_click"><i class="fas fa-external-link-alt" title="Open the file in a new tab"></i></a>
             <a onclick='viewFileFullPanel("{{ dir|url_encode|e('js') }}", "{{ path|url_encode|e('js') }}")' aria-label="Show file in full panel" class="key_to_click" tabindex="0"><i class="fas fa-share" title="Show file in full panel"></i></a>
             <a onclick='downloadFile("{{ path|url_encode }}", "{{ dir == "user_assignment_settings.json" ? "submission_versions" : title }}")' aria-label="Download the file" class="key_to_click" tabindex="0">
                 <i class="fas fa-download" title="Download the file"></i>

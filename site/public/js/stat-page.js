@@ -22,12 +22,13 @@ $(document).ready(() => {
                 post_string = escapeSpecialChars(post_string);
                 let thread_title = thread_titles[i];
                 thread_title = escapeSpecialChars(thread_title);
+                const threadUrl = buildCourseUrl(['forum', 'threads', thread_ids[i]]);
                 const expandedRow = $(`
                     <tr id="${ids[i]}" class="forum-stats-detail-row">
                         <td></td>
                         <td>${timestamps[i]}</td>
-                        <td style="cursor:pointer;" data-type="thread" data-thread_id="${thread_ids[i]}"><pre class="pre-forum" style="white-space: pre-wrap;">${thread_title}</pre></td>
-                        <td colspan="2" style="cursor:pointer; text-align:left;" data-type="post" data-thread_id="${thread_ids[i]}"><pre class="pre-forum" style="white-space: pre-wrap;">${post_string}</pre></td>
+                        <td><a href="${threadUrl}" target="_blank" rel="noopener noreferrer"><pre class="pre-forum" style="white-space: pre-wrap;">${thread_title}</pre></a></td>
+                        <td colspan="2" style="text-align:left;"><a href="${threadUrl}" target="_blank" rel="noopener noreferrer"><pre class="pre-forum" style="white-space: pre-wrap;">${post_string}</pre></a></td>
                         <td></td>
                     </tr>
                 `);
@@ -36,13 +37,6 @@ $(document).ready(() => {
             }
             button.text('Collapse');
             button.data('action', 'collapse');
-            $('td').click(() => {
-                if (button.data('type') === 'post' || button.data('type') === 'thread') {
-                    const id = button.data('thread_id');
-                    const url = buildCourseUrl(['forum', 'threads', id]);
-                    window.open(url, '_blank');
-                }
-            });
         }
         else {
             for (let i = 0; i < ids.length; i++) {
@@ -56,9 +50,4 @@ $(document).ready(() => {
         }
     });
 
-    forumStatsTable.on('click', 'td[data-type="post"], td[data-type="thread"]', (event) => {
-        const id = $(event.currentTarget).data('thread_id');
-        const url = buildCourseUrl(['forum', 'threads', id]);
-        window.open(url, '_blank');
-    });
 });

@@ -13,7 +13,7 @@ declare global {
         cleanupAnnotationEditor(): void;
         quickDownload(gradeable_id: string, filename: string, path: string, anon_path: string): Promise<void>;
         generateDataURL(gradeable_id: string, filename: string, path: string, anon_path: string): Promise<AnnotatedView[] | null>;
-        popupAnnotatedImage(gradeable_id: string, filename: string, path: string, anon_path: string): Promise<void>;
+        openAnnotatedImageInNewTab(gradeable_id: string, filename: string, path: string, anon_path: string, link: HTMLAnchorElement): Promise<void>;
         zoomImage(delta: number): boolean;
         initImageZoom(): void;
     }
@@ -760,9 +760,8 @@ async function quickDownload(gradeable_id: string, filename: string, path: strin
     }
 }
 
-// Popup function for annotated images. We assemble the popup here because the popup used by Attachments.twig doesn't get the assembled dataUrl.
-// Potentially refactoring to combine these usages could be useful.
-async function popupAnnotatedImage(gradeable_id: string, filename: string, path: string, anon_path: string): Promise<void> {
+// Assemble the image view here because Attachments.twig does not receive the combined data URL.
+async function openAnnotatedImageInNewTab(gradeable_id: string, filename: string, path: string, anon_path: string, link: HTMLAnchorElement): Promise<void> {
     try {
         const views = await generateDataURL(gradeable_id, filename, path, anon_path);
 
@@ -772,83 +771,89 @@ async function popupAnnotatedImage(gradeable_id: string, filename: string, path:
             return;
         }
 
-        openAnnotatedPopup(views, filename);
+        openAnnotatedImageDocument(views, filename, link);
     }
     catch (error) {
-        console.error('Error in popupAnnotatedImage:', error);
+        console.error('Error opening annotated image:', error);
         alert(`Error opening annotated image: ${(error as Error).message}`);
     }
 }
 
 // View only; downloads go through quickDownload.
-function openAnnotatedPopup(views: AnnotatedView[], filename: string): void {
-    const popup = window.open('', '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-    if (!popup) {
-        alert('Popup blocked. Please allow popups for this site.');
-        return;
-    }
+function openAnnotatedImageDocument(views: AnnotatedView[], filename: string, link: HTMLAnchorElement): void {
+    const page = document.implementation.createHTMLDocument(`Annotated Image: ${filename}`);
+    page.body.className = 'annotated-image-popup';
 
-    const html = popup.document.createElement('html');
-    const head = popup.document.createElement('head');
-    const title = popup.document.createElement('title');
-    const body = popup.document.createElement('body');
-    const img = popup.document.createElement('img');
-
-    title.textContent = `Annotated Image: ${filename}`;
-    body.className = 'annotated-image-popup';
-    img.src = views[0].dataUrl;
-    img.alt = `Annotated ${filename}`;
-
-    head.appendChild(title);
-    // Link popup style sheets
     for (const stylesheet of ['colors.css', 'image/image_annotation.css']) {
         const pageLink = document.querySelector<HTMLLinkElement>(`link[rel="stylesheet"][href*="/css/${stylesheet}"]`);
         if (pageLink) {
-            const link = popup.document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = pageLink.href;
-            head.appendChild(link);
+            const stylesheetLink = page.createElement('link');
+            stylesheetLink.rel = 'stylesheet';
+            stylesheetLink.href = pageLink.href;
+            page.head.appendChild(stylesheetLink);
         }
     }
 
     if (views.length > 1) {
-        const toolbar = popup.document.createElement('div');
-        const warning = popup.document.createElement('p');
-
+        const toolbar = page.createElement('div');
+        const warning = page.createElement('p');
+        const img = page.createElement('img');
         toolbar.className = 'annotated-image-toolbar';
         warning.className = 'annotated-image-warning';
         warning.textContent = 'Warning: annotations from different graders may overlap and be illegible.';
+        img.alt = `Annotated ${filename}`;
 
-        const buttons = views.map((view) => {
-            const button = popup.document.createElement('button');
+        views.forEach((view, index) => {
+            const button = page.createElement('button');
             button.textContent = view.label;
-            button.addEventListener('click', () => {
-                img.src = view.dataUrl;
-                img.alt = `${view.label} annotations on ${filename}`;
-                warning.hidden = !view.combined;
-                buttons.forEach((other) => other.classList.toggle('active', other === button));
-            });
+            button.dataset.viewIndex = String(index);
             toolbar.appendChild(button);
-            return button;
         });
 
-        body.appendChild(toolbar);
-        body.appendChild(warning);
-        buttons[0].click();
+        page.body.append(toolbar, warning, img);
+        const viewData = JSON.stringify(views.map(({ label, combined, dataUrl }) => ({ label, combined, dataUrl })))
+            .replace(/</g, '\\u003c');
+        const script = page.createElement('script');
+        script.textContent = `
+            const views = ${viewData};
+            const image = document.querySelector('img');
+            const warning = document.querySelector('.annotated-image-warning');
+            const buttons = [...document.querySelectorAll('.annotated-image-toolbar button')];
+            function selectView(index) {
+                const view = views[index];
+                image.src = view.dataUrl;
+                image.alt = view.label + ' annotations on ' + ${JSON.stringify(filename).replace(/</g, '\\u003c')};
+                warning.hidden = !view.combined;
+                buttons.forEach((button, buttonIndex) => button.classList.toggle('active', buttonIndex === index));
+            }
+            buttons.forEach((button) => button.addEventListener('click', () => selectView(Number(button.dataset.viewIndex))));
+            selectView(0);
+        `;
+        page.body.appendChild(script);
     }
     else {
-        const caption = popup.document.createElement('p');
+        const caption = page.createElement('p');
+        const img = page.createElement('img');
         caption.className = 'annotated-image-grader';
         caption.textContent = `Annotated by ${views[0].label}`;
-        body.appendChild(caption);
+        img.src = views[0].dataUrl;
+        img.alt = `Annotated ${filename}`;
+        page.body.append(caption, img);
     }
 
-    body.appendChild(img);
-    html.appendChild(head);
-    html.appendChild(body);
-
-    popup.document.documentElement.remove();
-    popup.document.appendChild(html);
+    const url = URL.createObjectURL(new Blob([`<!doctype html>${page.documentElement.outerHTML}`], { type: 'text/html' }));
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.onclick = null;
+    const openLink = document.createElement('a');
+    openLink.href = url;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener noreferrer';
+    document.body.appendChild(openLink);
+    openLink.click();
+    openLink.remove();
+    window.addEventListener('pagehide', () => URL.revokeObjectURL(url), { once: true });
 }
 
 // Uses the same structure and classes as Popup.twig
@@ -1000,6 +1005,6 @@ window.downloadImage = downloadImage;
 window.cleanupAnnotationEditor = cleanupAnnotationEditor;
 window.quickDownload = quickDownload;
 window.generateDataURL = generateDataURL;
-window.popupAnnotatedImage = popupAnnotatedImage;
+window.openAnnotatedImageInNewTab = openAnnotatedImageInNewTab;
 window.zoomImage = zoomImage;
 window.initImageZoom = initImageZoom;

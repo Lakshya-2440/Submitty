@@ -33,13 +33,14 @@
             {% endif %}
             {% if rainbow_grades_csv_url is defined %}
                 <div class="btn-wrapper">
-                    <button
+                    <a
                         class="btn btn-primary"
-                        onclick='window.open("{{ rainbow_grades_csv_url }}?sort={{ selected_sort|default("overall") }}", "_blank").focus()'
-                        tabindex="0"
+                        href="{{ rainbow_grades_csv_url }}?sort={{ selected_sort|default('overall')|url_encode }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
                     >
                         Download CSV of grades
-                    </button>
+                    </a>
                 </div>
                 <p id="rainbow-grades-last-update">
                     Grades last updated on: 

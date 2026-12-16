@@ -211,6 +211,7 @@ class AutoGradingView extends AbstractView {
                             "title" => $actual_title,
                             "show_popup" => $this->autoShouldDisplayPopup($actual_display),
                             "src" => $display_url,
+                            "directory" => $public ? "results_public" : "results",
                             "filepath" => $file_path,
                         ];
                     }

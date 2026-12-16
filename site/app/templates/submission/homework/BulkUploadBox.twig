@@ -43,8 +43,8 @@
                             </div>
                         </td>
                         <td>
-                            <a href="javascript:openFile('{{ file.url_full }}');" aria-label="View full PDF in a new window">
-                                <i class="fas fa-window-restore"></i>
+                            <a href="{{ file.url_full }}" target="_blank" rel="noopener noreferrer" aria-label="View full PDF in a new tab">
+                                <i class="fas fa-external-link-alt"></i>
                             </a>
                         </td>
                         <td id="input_area">
